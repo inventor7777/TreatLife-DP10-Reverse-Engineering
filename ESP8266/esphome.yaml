@@ -1,0 +1,71 @@
+# Example config. Edit as desired to add staple ESPHome features like wifi and api
+esphome:
+  name: treatlife-dp10
+  friendly_name: TreatLife DP10
+
+esp8266:
+  # This board profile matches the DP10's detected 2 MiB flash.
+  board: esp_wroom_02
+  early_pin_init: false
+
+time:
+  - platform: sntp
+    id: sntp_time
+
+logger:
+  baud_rate: 0
+
+uart:
+  id: tuya_uart
+  tx_pin: GPIO1
+  rx_pin: GPIO3
+  baud_rate: 9600
+
+tuya:
+  time_id: sntp_time
+  uart_id: tuya_uart     
+  
+light:
+  - platform: tuya
+    name: None
+    id: outlet_dimmer
+    switch_datapoint: 1
+    dimmer_datapoint: 2
+    min_value: 10
+    max_value: 1000
+    gamma_correct: 1.0
+    default_transition_length: 0s
+    restore_mode: RESTORE_DEFAULT_OFF
+
+number:
+  - platform: tuya
+    name: Minimum Brightness
+    icon: "mdi:brightness-4"
+    entity_category: config
+    number_datapoint: 3
+    min_value: 1
+    max_value: 100
+    step: 0.1
+    multiply: 10
+    unit_of_measurement: "%"
+    mode: box
+  - platform: tuya
+    name: Countdown
+    icon: "mdi:sort-clock-ascending-outline"
+    number_datapoint: 102
+    min_value: 0
+    max_value: 1440
+    step: 1
+    unit_of_measurement: min
+    device_class: duration
+    mode: box
+
+select:
+  - platform: tuya
+    name: Dimming Mode
+    entity_category: config
+    enum_datapoint: 4
+    options:
+      0: LED
+      1: Incandescent
+      2: Halogen

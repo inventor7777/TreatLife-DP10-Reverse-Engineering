@@ -1,0 +1,40 @@
+# Device-specific evidence and local configuration
+private
+secrets.yaml
+.env
+.env.*
+!.env.example
+*.bin
+*.bin.*
+*.uf2
+*.uf2.*
+*.partial
+*.imazingapp
+*.log
+*.exe
+*.zip
+*.pcap
+*.pcapng
+
+# Local environments, caches, and builds
+.venv
+venv
+*-venv
+__pycache__/
+*.py[cod]
+.cache/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+.esphome/
+.pio/
+
+# macOS metadata
+.DS_Store
+.AppleDouble
+.LSOverride
+._*
+.Spotlight-V100
+.Trashes
+.fseventsd

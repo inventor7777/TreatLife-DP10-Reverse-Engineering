@@ -1,0 +1,110 @@
+# Treatlife DP10: BK7238 with a separate Tuya dimmer MCU at 115200 baud.
+# Controls tested 2026-12-20
+# Example only, edit as desired to add other staple ESPHome features like wifi and API
+
+esphome:
+  name: treatlife-dp10-cb3s
+  friendly_name: TreatLife DP10 CB3S
+
+bk72xx:
+  # Actual chip identified as BK7238; stock bootloader BK7238_T1_2_0_0.
+  board: generic-bk7238-tuya
+
+time:
+  - platform: sntp
+    id: sntp_time
+
+logger:
+  baud_rate: 0
+
+uart:
+  id: tuya_uart
+  tx_pin: P11
+  rx_pin: P10
+  baud_rate: 115200
+
+# Appliance UART and DPs 1/2/3/102/104 verified on this unit; see CB3S/README.md.
+tuya:
+  id: dimmer_mcu
+  uart_id: tuya_uart
+  time_id: sntp_time
+
+light:
+  - platform: tuya
+    name: None # Main entity of device
+    id: outlet_dimmer
+    tuya_id: dimmer_mcu
+    switch_datapoint: 1
+    dimmer_datapoint: 2
+    min_value: 10
+    max_value: 1000
+    gamma_correct: 1.0
+    default_transition_length: 0s
+    restore_mode: RESTORE_DEFAULT_OFF
+    # DP 3 is exposed separately; avoid overwriting its saved floor on startup.
+
+number:
+  - platform: tuya
+    name: Minimum Brightness
+    id: minimum_brightness
+    tuya_id: dimmer_mcu
+    icon: mdi:brightness-4
+    entity_category: config
+    number_datapoint: 3
+    min_value: 1
+    max_value: 100
+    step: 0.1
+    multiply: 10
+    unit_of_measurement: "%"
+    mode: box
+  - platform: tuya
+    name: Countdown
+    id: load_countdown
+    tuya_id: dimmer_mcu
+    icon: mdi:timer-outline
+    number_datapoint: 102
+    min_value: 0
+    max_value: 86400
+    step: 1
+    # Verified: raw value 5 expires after five seconds. Zero cancels.
+    unit_of_measurement: s
+    device_class: duration
+    mode: box
+
+select:
+  - platform: tuya
+    name: Dimming Mode
+    id: dimming_mode
+    tuya_id: dimmer_mcu
+    entity_category: config
+    enum_datapoint: 4
+    # 0/1/2 read back correctly. Labels follow the original DP10 schema.
+    options:
+      0: LED
+      1: Incandescent
+      2: Halogen
+  - platform: tuya
+    name: Indicator Mode
+    id: indicator_mode
+    tuya_id: dimmer_mcu
+    icon: mdi:led-outline
+    entity_category: config
+    # This MCU uses a VALUE, not an ENUM, for its indicator mode.
+    int_datapoint: 104
+    options:
+      0: Opposite Load
+      1: Follow Load
+
+text_sensor: # See UART.md. I reversed these using Tuya app, but I have no need for them so I never pursued a component to program it.
+  - platform: tuya
+    name: Wake Sleep Routines Raw
+    id: raw_dp101
+    tuya_id: dimmer_mcu
+    sensor_datapoint: 101
+    entity_category: diagnostic
+  - platform: tuya
+    name: Away Routines Raw
+    id: raw_dp105
+    tuya_id: dimmer_mcu
+    sensor_datapoint: 105
+    entity_category: diagnostic
