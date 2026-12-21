@@ -53,11 +53,6 @@ No device-specific saved datapoint schema was recovered from plaintext data.
 The later functional tests below established the usable mappings independently;
 see [datapoint verification](VERIFICATION.md) for evidence and remaining limits.
 
-## Current ESPHome configuration
-
-Authoritative configuration: `/Volumes/config/esphome/treatlife-dp10-cb3s.yaml`.
-A private snapshot is `private/esphome-candidate.yaml`; it contains an API key.
-
 The Tuya integration and verified controls are **enabled and installed**:
 
 - BK7238 target `generic-bk7238-tuya`; UART TX P11, RX P10, 115200 baud, 8N1.
@@ -72,52 +67,6 @@ The Tuya integration and verified controls are **enabled and installed**:
   names still say Unidentified; schedule controls were not implemented.
 - Serial logging disabled; UART debug shares the active Tuya receiver.
 - `remote_shell: !remove` excludes the shared component's unsupported BK7238 backend.
-
-See [VERIFICATION.md](VERIFICATION.md) for the functional tests, visual
-observations, unverified details, and deployment evidence. The enabled config
-passed MCP validation, compilation, and OTA installation on 2026-12-20.
-Native API states confirmed all seven entities after restart, with the load
-off, brightness and minimum at 10%, LED mode, countdown cancelled, and indicator
-following the load.
-
-## Historical bring-up notes
-
-The following records describe earlier passive firmware and tests. They are
-superseded by the current configuration and verification report above.
-
-## First installation attempt — 2026-12-20
-
-The supplied `private/treatlife-dp10-cb3s-firmware.uf2` targeted BK7231N/CB3S.
-Serial connection identified BK7238. The write stopped at 0x28000 with no
-response. Installation did not complete; do not treat the partial firmware as
-bootable. The full original backup remains intact. Its first 257-byte CRC32
-is 0xF42F8C32, matching bk7231tools' BK7238_T1_2_0_0 bootloader fingerprint.
-The configuration was corrected to `generic-bk7238-tuya` before rebuilding.
-The initial successful CB3S compilation above is historical and superseded.
-
-## Corrected serial installation — 2026-12-20
-
-Installed `private/updated-treatlife-dp10-cb3s-firmware.uf2`, verified by UF2
-metadata as BK7238 / generic-bk7238-tuya, ESPHome 2026.12.1 / LibreTiny 1.14.0.
-SHA-256: `2c0a90f29790a6d1ea8b2e799803c571dc8c9f83d0b9bc97f9866fa489a99a9f`.
-
-ltchiptool flash write used /dev/cu.usbserial-0001 with linking and programming
-both at 115200 baud, default CRC verification enabled. Connected at 57.066 s
-after the user power-cycled 3.3 V. Programming completed successfully with exit
-code 0 at 136.139 s (approximately 79 s after linking), with no retry/error lines.
-The tool issued its firmware reboot at completion. Log:
-`private/esphome-bk7238-flash.log`.
-
-The shared basics package's remote_shell component was removed for this device
-with `remote_shell: !remove`, as its Beken backend rejects BK7238. Other user
-package edits were retained. The corrected config passed validation and
-compilation (job a44a6a524ae4). Tuya controls remain disabled for passive UART logs.
-
-Post-install verification: successfully connected through the encrypted ESPHome
-API at treatlife-dp10-cb3s.local / 192.168.50.60. Runtime logs report ESPHome
-2026.12.1 built 2026-12-20 15:13:09 -0600 and hardware UART1 TX11/RX10 at
-9600 baud, 8N1. No incoming MCU UART data was captured during the 15-second
-network log check. Datapoint mappings remain unverified.
 
 ## Standalone MCU verification — 2026-12-20
 
